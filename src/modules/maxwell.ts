@@ -2,7 +2,7 @@
 // 2D cross-sections: sources are infinite line charges / line currents seen end-on,
 // so a "Gaussian surface" is a cylinder per unit length (its flux a line integral
 // around a circle) and an Ampèrian loop lies in the plane. Units: ε = μ = 1.
-import { el, md, tex, fitCanvas, loop, arrow, segmented, button, PageModule, Cleanup, COLORS, CanvasHandle } from '../ui';
+import { el, md, tex, fitCanvas, loop, arrow, segmented, button, PageModule, Cleanup, COLORS, CanvasHandle, grabTouches, TOUCH_PAD } from '../ui';
 
 type V = [number, number];
 interface Src { x: number; y: number; q: number }
@@ -78,6 +78,11 @@ class StaticScene {
     this.srcs = this.defaults();
     const c = h.canvas;
     c.addEventListener('pointerdown', (e) => this.down(e));
+    grabTouches(c, (x, y) => {
+      if (this.srcs.some((q) => Math.hypot(x - q.x, y - q.y) < A_SRC + 5 + TOUCH_PAD)) return true;
+      if (this.view === 'differential') return false;
+      return Math.hypot(x - this.cx, y - this.cy) < this.R + 12 + TOUCH_PAD;
+    });
     c.addEventListener('pointermove', (e) => this.move(e));
     c.addEventListener('pointerup', () => (this.drag = null));
     c.addEventListener('pointerleave', () => { this.drag = null; this.probe = null; });
@@ -143,10 +148,10 @@ class StaticScene {
   private down(e: PointerEvent) {
     const [x, y] = this.pos(e);
     this.h.canvas.setPointerCapture(e.pointerId);
-    for (const s of [...this.srcs].reverse()) if (Math.hypot(x - s.x, y - s.y) < A_SRC + 5) { this.drag = { type: 'src', s, ox: x - s.x, oy: y - s.y }; return; }
+    for (const s of [...this.srcs].reverse()) if (Math.hypot(x - s.x, y - s.y) < A_SRC + 5 + TOUCH_PAD) { this.drag = { type: 'src', s, ox: x - s.x, oy: y - s.y }; return; }
     if (this.view === 'differential') return;
     const d = Math.hypot(x - this.cx, y - this.cy);
-    if (Math.abs(d - this.R) < 12) this.drag = { type: 'resize' };
+    if (Math.abs(d - this.R) < 12 + TOUCH_PAD) this.drag = { type: 'resize' };
     else if (d < this.R) this.drag = { type: 'move', ox: x - this.cx, oy: y - this.cy };
   }
   private move(e: PointerEvent) {
@@ -273,7 +278,7 @@ class FaradayScene {
     c.addEventListener('pointerdown', (e) => {
       const [x, y] = this.pos(e); c.setPointerCapture(e.pointerId);
       const d = Math.hypot(x - this.lx, y - this.ly);
-      if (Math.abs(d - this.lr) < 12) this.drag = { type: 'resize' };
+      if (Math.abs(d - this.lr) < 12 + TOUCH_PAD) this.drag = { type: 'resize' };
       else if (d < this.lr) this.drag = { type: 'move', ox: x - this.lx, oy: y - this.ly };
     });
     c.addEventListener('pointermove', (e) => {
@@ -283,6 +288,7 @@ class FaradayScene {
       if (d.type === 'move') { this.lx = x - d.ox; this.ly = y - d.oy; } else this.lr = Math.max(20, Math.hypot(x - this.lx, y - this.ly));
     });
     c.addEventListener('pointerup', () => (this.drag = null));
+    grabTouches(c, (x, y) => Math.hypot(x - this.lx, y - this.ly) < this.lr + 12 + TOUCH_PAD);
   }
   private pos(e: PointerEvent): V { const r = this.h.canvas.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; }
   get sol() { const { w, h } = this.h; return { x: w * 0.45, y: (h - 90) * 0.5, a: Math.min(w, h - 90) * 0.24 }; }
@@ -386,13 +392,14 @@ class CapacitorScene {
   private dragging = false;
   constructor(public h: CanvasHandle, public out: HTMLElement) {
     const c = h.canvas;
-    c.addEventListener('pointerdown', (e) => { const r = c.getBoundingClientRect(); if (Math.abs(e.clientX - r.left - this.lx) < 30) { this.dragging = true; c.setPointerCapture(e.pointerId); } });
+    c.addEventListener('pointerdown', (e) => { const r = c.getBoundingClientRect(); if (Math.abs(e.clientX - r.left - this.lx) < 30 + TOUCH_PAD) { this.dragging = true; c.setPointerCapture(e.pointerId); } });
     c.addEventListener('pointermove', (e) => {
       const r = c.getBoundingClientRect(); const x = e.clientX - r.left;
       c.style.cursor = Math.abs(x - this.lx) < 30 ? 'ew-resize' : 'default';
       if (this.dragging) this.lx = Math.max(this.h.w * 0.08, Math.min(this.h.w * 0.92, x));
     });
     c.addEventListener('pointerup', () => (this.dragging = false));
+    grabTouches(c, (x) => Math.abs(x - this.lx) < 30 + TOUCH_PAD);
   }
   reset() { this.placed = false; }
   draw(t: number) {

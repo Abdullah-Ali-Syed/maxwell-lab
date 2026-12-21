@@ -205,3 +205,20 @@ export function pageHeader(kicker: string, title: string, lede: string): HTMLEle
     el('p', { class: 'lede', html: md(lede) }),
   );
 }
+
+/** Extra hit radius (px) for fingers on touch screens. */
+export const TOUCH_PAD = typeof matchMedia !== 'undefined' && matchMedia('(pointer: coarse)').matches ? 12 : 0;
+
+/**
+ * Let the page scroll when a finger lands on empty canvas, but claim the gesture
+ * (block scrolling) when it starts on something draggable. The canvas keeps
+ * touch-action: pan-y, so horizontal drags always reach the pointer handlers.
+ */
+export function grabTouches(canvas: HTMLCanvasElement, hit: (x: number, y: number) => boolean) {
+  canvas.classList.add('scrollable');
+  canvas.addEventListener('touchstart', (e) => {
+    if (e.touches.length !== 1) return;
+    const r = canvas.getBoundingClientRect(), t = e.touches[0];
+    if (hit(t.clientX - r.left, t.clientY - r.top)) e.preventDefault();
+  }, { passive: false });
+}

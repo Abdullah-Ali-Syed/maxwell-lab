@@ -173,7 +173,8 @@ const fdtd: PageModule = {
         el('div', { class: 'card', html: md(`<h3>The update equations (TMz)</h3>
           $$H_x^{n+\\frac12}=H_x^{n-\\frac12}-\\frac{\\Delta t}{\\mu\\Delta y}\\left(E_z|_{j+1}-E_z|_j\\right)$$
           $$H_y^{n+\\frac12}=H_y^{n-\\frac12}+\\frac{\\Delta t}{\\mu\\Delta x}\\left(E_z|_{i+1}-E_z|_i\\right)$$
-          $$E_z^{n+1}=C_a E_z^{n}+C_b\\left[\\frac{\\Delta H_y}{\\Delta x}-\\frac{\\Delta H_x}{\\Delta y}\\right],\\quad C_a=\\frac{1-\\frac{\\sigma\\Delta t}{2\\varepsilon}}{1+\\frac{\\sigma\\Delta t}{2\\varepsilon}}$$
+          $$E_z^{n+1}=C_a E_z^{n}+C_b\\left[\\frac{\\Delta H_y}{\\Delta x}-\\frac{\\Delta H_x}{\\Delta y}\\right]$$
+          $$C_a=\\frac{1-\\frac{\\sigma\\Delta t}{2\\varepsilon}}{1+\\frac{\\sigma\\Delta t}{2\\varepsilon}}$$
           <p class="note">E and H are staggered by half a cell in space and half a step in time (leapfrog), which makes the scheme second-order accurate. Loss uses a semi-implicit average of $\\sigma E$, so it stays stable at any conductivity.</p>`) }),
         el('div', { class: 'card', html: md(`<h3>Numerical details</h3><ul class="note" style="padding-left:18px;margin:0">
           <li>Grid ${NX} × ${NY}, normalised so $c_0=\\varepsilon_0=\\mu_0=\\Delta x=1$.</li>

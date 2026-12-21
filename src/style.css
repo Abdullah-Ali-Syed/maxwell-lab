@@ -82,7 +82,7 @@ code, .mono { font-family: var(--mono); font-size: 0.9em; }
 .panel { display: flex; flex-direction: column; gap: 12px; }
 .panel .card + .card { margin-top: 0; }
 .stage { position: relative; background: #070910; border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
-.stage canvas { display: block; width: 100%; touch-action: none; }
+.stage canvas { display: block; width: 100%; touch-action: pan-y; }
 .stage .hud { position: absolute; left: 12px; top: 10px; font-family: var(--mono); font-size: 0.78rem; color: var(--dim); pointer-events: none; text-shadow: 0 1px 2px #000; line-height: 1.5; }
 .stage .hud b { color: var(--text); font-weight: 500; }
 .stage .hint { position: absolute; right: 12px; bottom: 10px; font-size: 0.78rem; color: var(--faint); pointer-events: none; }
@@ -192,7 +192,7 @@ a.mod p { color: var(--dim); font-size: 0.9rem; margin: 0; }
 .legend span::before { content: ''; display: inline-block; width: 14px; height: 3px; border-radius: 2px; margin-right: 6px; vertical-align: middle; background: currentColor; }
 
 /* ---------- fdtd ---------- */
-.page-fdtd .stage canvas { aspect-ratio: 5 / 3; height: auto; cursor: crosshair; }
+.page-fdtd .stage canvas { aspect-ratio: 5 / 3; height: auto; cursor: crosshair; touch-action: none; }
 .tools .seg { width: 100%; }
 .colorbar { height: 10px; border-radius: 5px; background: linear-gradient(90deg, #4cc9f0, #0d3a52 35%, #070910 50%, #5a3a0a 65%, #ffb547); }
 .colorbar-labels { display: flex; justify-content: space-between; font-family: var(--mono); font-size: 0.72rem; color: var(--faint); }
@@ -212,3 +212,16 @@ a.mod p { color: var(--dim); font-size: 0.9rem; margin: 0; }
 .foot .sep { margin: 0 6px; }
 .spin { display: inline-block; width: 12px; height: 12px; border: 2px solid var(--line2); border-top-color: var(--E); border-radius: 50%; animation: spin 0.8s linear infinite; vertical-align: -1px; margin-right: 6px; }
 @keyframes spin { to { transform: rotate(360deg); } }
+
+/* ---- small screens ---- */
+.katex-display { overflow-x: auto; overflow-y: hidden; padding: 2px 0; max-width: 100%; }
+.grid2 > *, .cols2 > *, .law > *, .deriv > * { min-width: 0; }
+html, body { overflow-x: hidden; }
+@media (max-width: 560px) {
+  .katex-display > .katex { font-size: 1.02em; }
+  .toolbar { gap: 8px; }
+}
+@media (max-width: 699px) {
+  .hero { min-height: 0; padding-top: 196px; }
+  .hero-inner { background: linear-gradient(0deg, rgba(7, 9, 16, 0.95), rgba(7, 9, 16, 0.85) 85%, rgba(7, 9, 16, 0.4)); }
+}

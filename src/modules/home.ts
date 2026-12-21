@@ -83,12 +83,14 @@ const home: PageModule = {
     const stop = loop((_, t) => {
       const { ctx, w, h: H } = h;
       ctx.clearRect(0, 0, w, H);
-      const cy = H * 0.24;
+      // phones: the text fills the card, so the wave gets its own band above it (see .hero padding-top)
+      const narrow = w < 700;
+      const cy = narrow ? 112 : H * 0.24;
       const x0 = w * 0.04, x1 = w;
       const lossStart = w * 0.72;
       const k = (2 * Math.PI) / Math.max(180, w / 5.5);
       const om = 2.2;
-      const A = Math.min(80, H * 0.15);
+      const A = narrow ? 58 : Math.min(80, H * 0.15);
       const skew = 0.42; // oblique projection of the y (H) axis
       // lossy region
       const g = ctx.createLinearGradient(lossStart, 0, x1, 0);

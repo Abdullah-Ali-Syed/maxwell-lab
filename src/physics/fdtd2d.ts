@@ -143,7 +143,9 @@ export class Fdtd2D {
         const nLocal = Math.sqrt(this.epsr[s.y * this.nx + s.x] || 1);
         const ky = w * nLocal * Math.sin(th);
         const wd = s.width ?? 3 * this.lambda;
-        const span = Math.ceil(2 * wd);
+        // the footprint on the launch line is wd/cosθ wide: extend far enough that the taper,
+        // not the line's end, sets the beam edge (a hard cut-off adds wide-angle side lobes)
+        const span = Math.ceil((2.5 * wd) / Math.max(0.3, Math.cos(th)));
         for (let dj = -span; dj <= span; dj++) {
           const j = s.y + dj;
           if (j <= PML_CELLS || j >= this.ny - PML_CELLS - 1) continue;

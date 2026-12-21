@@ -57,9 +57,10 @@ export const PRESETS: Preset[] = [
       s.sources = [beam(s, PML_CELLS + 8, Math.round(NY * 0.3), 30, 1.3 * s.lambda)];
     }, note: 'A beam at 30° enters εr = 4 (n = 2). Snell gives θt = asin(sin30°/2) ≈ 14.5°, and the wavelength halves.' },
   { name: 'Total internal reflection', build: (s) => {
-      rect(s, 0, 0, 150, NY, 4);
-      s.sources = [beam(s, PML_CELLS + 8, Math.round(NY * 0.22), 45, 1.3 * s.lambda)];
-    }, note: 'From n = 2 into n = 1 at 45°, beyond the 30° critical angle. The beam reflects totally and only an evanescent field leaks across.' },
+      // glass (n = 2) fills the top; the beam strikes the horizontal interface at 55° from the normal
+      rect(s, 0, 0, NX, 100, 4);
+      s.sources = [beam(s, PML_CELLS + 8, 50, 35, 0.8 * s.lambda)];
+    }, note: 'Inside glass (n = 2) a beam meets the glass–air interface at 55°, beyond the 30° critical angle. All of it reflects; only an evanescent field, decaying within a fraction of a wavelength, reaches into the air below.' },
   { name: 'Lossy slab (skin depth)', build: (s) => {
       rect(s, 150, 0, 195, NY, 2, 0.6);
       s.sources = [beam(s, PML_CELLS + 6, NY / 2, 0, 3 * s.lambda)];
